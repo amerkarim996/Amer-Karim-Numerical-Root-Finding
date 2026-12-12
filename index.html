@@ -50,8 +50,8 @@
       <div><label for="tol">الدقة</label><input id="tol" class="ltr" value="1e-6" autocomplete="off"></div>
     </div>
     <div class="row">
-      <div><label for="a">طرف الفترة الأول</label><input id="a" class="ltr" value="1" autocomplete="off"></div>
-      <div><label for="b">طرف الفترة الثاني</label><input id="b" class="ltr" value="2" autocomplete="off"></div>
+      <div><label for="a">طرف الفترة الأول</label><input id="a" class="ltr" value="2" autocomplete="off"></div>
+      <div><label for="b">طرف الفترة الثاني</label><input id="b" class="ltr" value="3" autocomplete="off"></div>
     </div>
     <button id="btnBisect" type="button">احسب بالتنصيف</button>
     <div class="out" id="bisectout"></div>
@@ -61,7 +61,7 @@
     <h2>٢) طريقة نيوتن</h2>
     <p class="hint">نقطة بداية قريبة من الجذر، والمماس يقود للخطوة التالية.</p>
     <div class="row">
-      <div><label for="x0">نقطة البداية</label><input id="x0" class="ltr" value="1" autocomplete="off"></div>
+      <div><label for="x0">نقطة البداية</label><input id="x0" class="ltr" value="2" autocomplete="off"></div>
       <div><label for="tol2">الدقة</label><input id="tol2" class="ltr" value="1e-6" autocomplete="off"></div>
     </div>
     <button id="btnNewton" type="button">احسب بنيوتن</button>
@@ -146,6 +146,24 @@
     } catch (e) { fail('compareout', e); }
   }
 
+  // every function gets a starting interval that really does straddle its root, so the page never opens on a
+  // refusal for its own default example
+  var DEFAULTS = {
+    cube: ['2', '3', '2'],
+    sqrt2: ['1', '2', '1'],
+    cosx: ['0', '1', '1'],
+    expm: ['0', '1', '0.5'],
+    cube2: ['0', '1', '1']
+  };
+
+  function applyDefaults(id) {
+    var d = DEFAULTS[id];
+    if (!d) return;
+    document.getElementById('a').value = d[0];
+    document.getElementById('b').value = d[1];
+    document.getElementById('x0').value = d[2];
+  }
+
   function fillFunctions() {
     var list = R.list(), sel = document.getElementById('fn'), i, o;
     for (i = 0; i < list.length; i++) {
@@ -154,7 +172,13 @@
       o.textContent = list[i].label;
       sel.appendChild(o);
     }
-    sel.addEventListener('change', function () { runBisect(); runNewton(); runCompare(); });
+    sel.addEventListener('change', function () {
+      applyDefaults(sel.value);
+      runBisect();
+      runNewton();
+      runCompare();
+    });
+    applyDefaults(sel.value);
   }
 
   document.getElementById('btnBisect').addEventListener('click', runBisect);

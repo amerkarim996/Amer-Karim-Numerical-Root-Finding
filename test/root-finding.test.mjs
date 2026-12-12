@@ -114,4 +114,8 @@ test('the library on its own with no module around it, and the page wired to it'
   // the page never evaluates text the student types: the functions live in the library
   assert.doesNotMatch(page, /new Function|eval\(/);
   assert.match(page, /runBisect\(\);\s*\n\s*runNewton\(\);\s*\n\s*runCompare\(\);/);
+  // every function's default interval must straddle its root, or the page opens on a refusal
+  for (const item of R.list()) {
+    assert.match(page, new RegExp(item.id + ': \\['), `${item.id} has no default range on the page`);
+  }
 });
