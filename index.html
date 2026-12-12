@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amer Karim — الحل العددي للمعادلات</title>
+<style>
+  :root{--bg:#0f1720;--card:#16222e;--line:#27394a;--ink:#e8eef4;--dim:#9db0c2;--ok:#3ddc97;--bad:#ff6b6b;--accent:#4aa8ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,sans-serif;line-height:1.7;padding:20px 14px 60px}
+  header{max-width:900px;margin:0 auto 22px}
+  h1{font-size:1.5rem;margin:0 0 6px}
+  .sub{color:var(--dim);font-size:.95rem;margin:0}
+  main{max-width:900px;margin:0 auto;display:grid;gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h2{font-size:1.1rem;margin:0 0 4px}
+  .hint{color:var(--dim);font-size:.88rem;margin:0 0 14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media(max-width:640px){.row,.row3{grid-template-columns:1fr}}
+  label{display:block;font-size:.9rem;color:var(--dim);margin-bottom:5px}
+  input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c141c;color:var(--ink);font-size:1rem;font-family:inherit}
+  input.ltr{direction:ltr;text-align:left;font-family:"Consolas","Courier New",monospace}
+  button{margin-top:14px;padding:10px 22px;border:0;border-radius:10px;background:var(--accent);color:#04121f;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit}
+  .out{margin-top:14px;font-size:.98rem}
+  .out table{width:100%;border-collapse:collapse}
+  .out td,.out th{padding:6px 6px;border-top:1px solid var(--line);text-align:right}
+  .out th{color:var(--dim);font-weight:600;font-size:.86rem;border-top:0}
+  .out td:first-child{color:var(--dim)}
+  .verdict{font-weight:700;padding:10px 14px;border-radius:10px;display:block;margin-bottom:10px}
+  .verdict.ok{background:rgba(61,220,151,.12);color:var(--ok);border:1px solid rgba(61,220,151,.35)}
+  .verdict.bad{background:rgba(255,107,107,.12);color:var(--bad);border:1px solid rgba(255,107,107,.35)}
+  .err{color:var(--bad)}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Consolas","Courier New",monospace}
+  code{background:#0c141c;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-family:"Consolas","Courier New",monospace;font-size:.9em;direction:ltr;unicode-bidi:isolate;display:inline-block}
+  footer{max-width:900px;margin:26px auto 0;color:var(--dim);font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>الحل العددي للمعادلات</h1>
+  <p class="sub">حل <code>f(x) = 0</code> بطريقة التنصيف وطريقة نيوتن، مع جدول التكرارات والدقة وعدد الخطوات، ومقارنة الطريقتين على نفس المسألة. كل رقم على الصفحة يخرج من <code>lib.js</code>، وهو نفس الملف الذي يشغّل الاختبارات.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>١) الدالة والفترة</h2>
+    <p class="hint">اختر الدالة، واكتب فترة تتغير عندها الإشارة، والدقة المطلوبة.</p>
+    <div class="row">
+      <div><label for="fn">الدالة</label><select id="fn"></select></div>
+      <div><label for="tol">الدقة</label><input id="tol" class="ltr" value="1e-6" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div><label for="a">طرف الفترة الأول</label><input id="a" class="ltr" value="1" autocomplete="off"></div>
+      <div><label for="b">طرف الفترة الثاني</label><input id="b" class="ltr" value="2" autocomplete="off"></div>
+    </div>
+    <button id="btnBisect" type="button">احسب بالتنصيف</button>
+    <div class="out" id="bisectout"></div>
+  </section>
+
+  <section class="card">
+    <h2>٢) طريقة نيوتن</h2>
+    <p class="hint">نقطة بداية قريبة من الجذر، والمماس يقود للخطوة التالية.</p>
+    <div class="row">
+      <div><label for="x0">نقطة البداية</label><input id="x0" class="ltr" value="1" autocomplete="off"></div>
+      <div><label for="tol2">الدقة</label><input id="tol2" class="ltr" value="1e-6" autocomplete="off"></div>
+    </div>
+    <button id="btnNewton" type="button">احسب بنيوتن</button>
+    <div class="out" id="newtonout"></div>
+  </section>
+
+  <section class="card">
+    <h2>٣) مقارنة الطريقتين</h2>
+    <p class="hint">نفس الدالة بالطريقتين: من يصل أولاً وكم خطوة أخذ كل منهما.</p>
+    <button id="btnCompare" type="button">قارن</button>
+    <div class="out" id="compareout"></div>
+  </section>
+</main>
+<footer>Amer Karim — أداة الحل العددي للثانوية العامة. الدوال المتاحة ثابتة داخل المكتبة، فالصفحة ما بتنفّذش نصاً يكتبه المستخدم.</footer>
+<script src="lib.js"></script>
+<script>
+(function () {
+  'use strict';
+  var R = window.RootFinding;
+
+  function ltr(t) { return '<span class="ltr">' + t + '</span>'; }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function row(label, value) { return '<tr><td>' + label + '</td><td>' + value + '</td></tr>'; }
+  function fail(id, e) { document.getElementById(id).innerHTML = '<span class="err">' + esc(e.message || e) + '</span>'; }
+  function val(id) { return document.getElementById(id).value; }
+  function f(x, d) { return Number(x).toFixed(d === undefined ? 9 : d); }
+  function sci(x) { return Number(x).toExponential(3); }
+
+  function runBisect() {
+    try {
+      var r = R.bisect({ id: val('fn'), a: val('a'), b: val('b'), tolerance: val('tol') });
+      var head = r.converged
+        ? '<span class="verdict ok">' + esc(r.note) + '</span>'
+        : '<span class="verdict bad">' + esc(r.note) + '</span>';
+      var h = head + '<table>' + row('الجذر', ltr(f(r.root))) + row('قيمة الدالة عنده', ltr(sci(r.f))) +
+        row('عدد الخطوات', ltr(String(r.iterations.length))) + '</table>';
+      if (r.iterations.length) {
+        h += '<table><tr><th>الخطوة</th><th>a</th><th>b</th><th>المنتصف</th><th>f</th></tr>';
+        for (var i = 0; i < Math.min(r.iterations.length, 8); i++) {
+          var it = r.iterations[i];
+          h += '<tr><td>' + ltr(String(it.n)) + '</td><td>' + ltr(f(it.a, 6)) + '</td><td>' + ltr(f(it.b, 6)) +
+               '</td><td>' + ltr(f(it.mid, 6)) + '</td><td>' + ltr(sci(it.fmid)) + '</td></tr>';
+        }
+        h += '</table>';
+      }
+      document.getElementById('bisectout').innerHTML = h;
+    } catch (e) { fail('bisectout', e); }
+  }
+
+  function runNewton() {
+    try {
+      var r = R.newton({ id: val('fn'), x0: val('x0'), tolerance: val('tol2') });
+      var head = r.converged
+        ? '<span class="verdict ok">' + esc(r.note) + '</span>'
+        : '<span class="verdict bad">' + esc(r.note) + '</span>';
+      var h = head + '<table>' + row('الجذر', ltr(f(r.root))) + row('قيمة الدالة عنده', ltr(sci(r.f))) +
+        row('عدد الخطوات', ltr(String(r.iterations.length))) + '</table>';
+      if (r.iterations.length) {
+        h += '<table><tr><th>الخطوة</th><th>x</th><th>f(x)</th><th>x التالي</th></tr>';
+        for (var i = 0; i < Math.min(r.iterations.length, 8); i++) {
+          var it = r.iterations[i];
+          h += '<tr><td>' + ltr(String(it.n)) + '</td><td>' + ltr(f(it.x, 6)) + '</td><td>' + ltr(sci(it.fx)) +
+               '</td><td>' + ltr(f(it.next, 6)) + '</td></tr>';
+        }
+        h += '</table>';
+      }
+      document.getElementById('newtonout').innerHTML = h;
+    } catch (e) { fail('newtonout', e); }
+  }
+
+  function runCompare() {
+    try {
+      var r = R.compare({ id: val('fn'), a: val('a'), b: val('b'), x0: val('x0'), tolerance: val('tol') });
+      document.getElementById('compareout').innerHTML = '<table>' +
+        row('الجذر بالتنصيف', ltr(f(r.bisection.root)) + ' (' + ltr(String(r.bisection.steps)) + ' خطوة)') +
+        row('الجذر بنيوتن', ltr(f(r.newton.root)) + ' (' + ltr(String(r.newton.steps)) + ' خطوة)') +
+        row('الجذر المضبوط', ltr(f(r.exact))) +
+        row('خطأ التنصيف', ltr(sci(r.bisectionError))) +
+        row('خطأ نيوتن', ltr(sci(r.newtonError))) +
+        row('الأسرع', esc(r.faster)) +
+        '</table>';
+    } catch (e) { fail('compareout', e); }
+  }
+
+  function fillFunctions() {
+    var list = R.list(), sel = document.getElementById('fn'), i, o;
+    for (i = 0; i < list.length; i++) {
+      o = document.createElement('option');
+      o.value = list[i].id;
+      o.textContent = list[i].label;
+      sel.appendChild(o);
+    }
+    sel.addEventListener('change', function () { runBisect(); runNewton(); runCompare(); });
+  }
+
+  document.getElementById('btnBisect').addEventListener('click', runBisect);
+  document.getElementById('btnNewton').addEventListener('click', runNewton);
+  document.getElementById('btnCompare').addEventListener('click', runCompare);
+
+  fillFunctions();
+  runBisect();
+  runNewton();
+  runCompare();
+}());
+</script>
+</body>
+</html>

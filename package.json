@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-numerical-root-finding",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Numerical root finding by Amer Karim: solving f(x) = 0 by bisection and by Newton's tangent, with the iteration table, the tolerance, and the comparison of the two methods",
+  "type": "commonjs",
+  "scripts": { "test": "node --test" },
+  "license": "MIT",
+  "author": "Amer Karim"
+}
